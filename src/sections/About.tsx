@@ -1,8 +1,6 @@
 import { useLang } from '../i18n/LanguageContext'
 import { SectionHeading } from '../components/SectionHeading'
-import { TiltCard } from '../components/TiltCard'
 import { CountUp } from '../components/CountUp'
-import { GenerativePortrait } from '../components/GenerativePortrait'
 
 export function About() {
   const { t } = useLang()
@@ -18,36 +16,16 @@ export function About() {
         />
 
         <div className="about__grid">
-          <div className="about__visual" data-reveal>
-            <TiltCard className="portrait" max={8}>
-              <div className="portrait__glow" aria-hidden="true" />
-              <GenerativePortrait />
-              <div className="portrait__grid" aria-hidden="true" />
-              <div className="portrait__scan" aria-hidden="true" />
-              <span className="portrait__tag portrait__tag--top">
-                {t.about.portraitTop}
-              </span>
-              <span className="portrait__tag portrait__tag--bottom">
-                {t.about.portraitBottom}
-              </span>
-              <div className="portrait__coords" aria-hidden="true">
-                40.9983° N
-                <br />
-                71.6726° E
-              </div>
-            </TiltCard>
+          <div className="about__intro" data-reveal>
+            <p className="about__lead">{t.about.lead}</p>
 
-            <span className="portrait__badge">
-              <span className="portrait__badge-dot" aria-hidden="true" />
+            <span className="about__availability">
+              <span className="about__availability-dot" aria-hidden="true" />
               {t.about.availability}
             </span>
           </div>
 
           <div className="about__content">
-            <p className="about__lead" data-reveal>
-              {t.about.lead}
-            </p>
-
             <div className="about__body" data-reveal>
               <p>{t.about.body}</p>
               <p>{t.about.body2}</p>

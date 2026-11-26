@@ -56,9 +56,6 @@ const en = {
       'Focused on frontend & creative development',
       'Open to freelance and full-time roles',
     ],
-    portraitTop: 'Portrait / 01',
-    portraitBottom: 'Namangan / 2026',
-    portraitAlt: 'Portrait of Mirmakhmud Junaydullaev',
     availability: 'Open for new projects',
   },
   expertise: {
@@ -168,9 +165,6 @@ const uz: Dictionary = {
       'Frontend va creative development‘ga fokus',
       'Freelance va full-time takliflarga ochiq',
     ],
-    portraitTop: 'Portret / 01',
-    portraitBottom: 'Namangan / 2026',
-    portraitAlt: 'Mirmakhmud Junaydullaev portreti',
     availability: 'Yangi loyihalar uchun ochiq',
   },
   expertise: {

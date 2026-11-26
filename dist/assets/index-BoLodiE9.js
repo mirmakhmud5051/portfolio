@@ -11530,9 +11530,6 @@ var dictionaries = {
 				"Focused on frontend & creative development",
 				"Open to freelance and full-time roles"
 			],
-			portraitTop: "Portrait / 01",
-			portraitBottom: "Namangan / 2026",
-			portraitAlt: "Portrait of Mirmakhmud Junaydullaev",
 			availability: "Open for new projects"
 		},
 		expertise: {
@@ -11649,9 +11646,6 @@ var dictionaries = {
 				"Frontend va creative development‘ga fokus",
 				"Freelance va full-time takliflarga ochiq"
 			],
-			portraitTop: "Portret / 01",
-			portraitBottom: "Namangan / 2026",
-			portraitAlt: "Mirmakhmud Junaydullaev portreti",
 			availability: "Yangi loyihalar uchun ochiq"
 		},
 		expertise: {
@@ -19788,7 +19782,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // src/sections/Hero.tsx
-var HeroScene = (0, import_react.lazy)(() => __vitePreload(() => import("./HeroScene-pnR-TmAJ.js").then((module) => ({ default: module.HeroScene })), []));
+var HeroScene = (0, import_react.lazy)(() => __vitePreload(() => import("./HeroScene-Cvm4QdDC.js").then((module) => ({ default: module.HeroScene })), []));
 gsapWithCSS.registerPlugin(ScrollTrigger);
 function renderChars(text) {
 	return Array.from(text).map((char, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -20045,41 +20039,6 @@ function SectionHeading({ index, label, title, aside }) {
 		})]
 	});
 }
-// src/components/TiltCard.tsx
-function TiltCard({ children, className = "", max = 8 }) {
-	const ref = (0, import_react.useRef)(null);
-	const handleMove = (event) => {
-		if (!window.matchMedia("(pointer: fine)").matches) return;
-		const element = ref.current;
-		if (!element) return;
-		const rect = element.getBoundingClientRect();
-		const x = (event.clientX - rect.left) / rect.width - .5;
-		const y = (event.clientY - rect.top) / rect.height - .5;
-		gsapWithCSS.to(element, {
-			rotateY: x * max,
-			rotateX: -y * max,
-			transformPerspective: 1e3,
-			duration: .5,
-			ease: "power3.out"
-		});
-	};
-	const handleLeave = () => {
-		if (!ref.current) return;
-		gsapWithCSS.to(ref.current, {
-			rotateX: 0,
-			rotateY: 0,
-			duration: .9,
-			ease: "power3.out"
-		});
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: `tilt ${className}`.trim(),
-		ref,
-		onPointerMove: handleMove,
-		onPointerLeave: handleLeave,
-		children
-	});
-}
 // src/hooks/useInView.ts
 function useInView(threshold = .25, once = true) {
 	const ref = (0, import_react.useRef)(null);
@@ -20139,294 +20098,6 @@ function CountUp({ value }) {
 		children: "0"
 	}), suffix] });
 }
-// src/components/GenerativePortrait.tsx
-var PORTRAIT_SRC = "/portrait-cinematic.jpg?v=2";
-var IMAGE_ASPECT = 1091 / 1442;
-var ASSEMBLY_START = 1.2;
-var ASSEMBLY_END = 4.2;
-var REVEAL = 5.4;
-var FINISH = 6.4;
-function GenerativePortrait() {
-	const canvasRef = (0, import_react.useRef)(null);
-	const photoRef = (0, import_react.useRef)(null);
-	(0, import_react.useEffect)(() => {
-		const canvasEl = canvasRef.current;
-		if (!canvasEl) return;
-		const ctx = canvasEl.getContext("2d");
-		if (!ctx) return;
-		const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-		const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-		let width = 0;
-		let height = 0;
-		let pixels = [];
-		let particles = [];
-		let frame = 0;
-		let started = false;
-		let isInView = false;
-		let revealed = false;
-		let startedAt = 0;
-		let destroyed = false;
-		const mouse = {
-			x: .5,
-			y: .5
-		};
-		const targetMouse = {
-			x: .5,
-			y: .5
-		};
-		const resize = () => {
-			const rect = (canvasEl.parentElement ?? canvasEl).getBoundingClientRect();
-			const nextW = Math.max(1, rect.width);
-			const nextH = Math.max(1, rect.height);
-			if (Math.abs(nextW - width) < 1 && Math.abs(nextH - height) < 1) return;
-			width = nextW;
-			height = nextH;
-			canvasEl.width = Math.max(1, Math.round(width * dpr));
-			canvasEl.height = Math.max(1, Math.round(height * dpr));
-			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-			if (particles.length > 0) layoutTargets();
-		};
-		const layoutTargets = () => {
-			const pad = .94;
-			let drawW = width * pad;
-			let drawH = drawW / IMAGE_ASPECT;
-			if (drawH > height * pad) {
-				drawH = height * pad;
-				drawW = drawH * IMAGE_ASPECT;
-			}
-			for (const p of particles) {
-				p.tx = width / 2 + (p.ox - .5) * drawW;
-				p.ty = height / 2 + (p.oy - .5) * drawH;
-			}
-		};
-		const onMouse = (e) => {
-			const rect = canvasEl.getBoundingClientRect();
-			targetMouse.x = (e.clientX - rect.left) / rect.width;
-			targetMouse.y = (e.clientY - rect.top) / rect.height;
-		};
-		const samplePixels = (img) => {
-			const sw = 150;
-			const sh = Math.round(sw / IMAGE_ASPECT);
-			const off = document.createElement("canvas");
-			off.width = sw;
-			off.height = sh;
-			const octx = off.getContext("2d");
-			if (!octx) return;
-			octx.drawImage(img, 0, 0, sw, sh);
-			const data = octx.getImageData(0, 0, sw, sh).data;
-			const lum = (x, y) => {
-				const i = (y * sw + x) * 4;
-				const alpha = data[i + 3] / 255;
-				return (data[i] + data[i + 1] + data[i + 2]) / 3 / 255 * alpha;
-			};
-			let topSum = 0;
-			let topN = 0;
-			const topEdge = Math.max(2, Math.floor(sh * .16));
-			for (let y = 0; y < topEdge; y++) for (let x = 0; x < sw; x++) {
-				topSum += lum(x, y);
-				topN++;
-			}
-			const brightBackground = topN > 0 && topSum / topN > .75;
-			const raw = [];
-			for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
-				const b = lum(x, y);
-				if (brightBackground ? b < .84 : b > .05) raw.push({
-					x: x / sw,
-					y: y / sh,
-					bright: b
-				});
-			}
-			let source = raw;
-			if (source.length < 300) {
-				source = [];
-				for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) source.push({
-					x: x / sw,
-					y: y / sh,
-					bright: lum(x, y)
-				});
-			}
-			let min = 1;
-			let max = 0;
-			for (const s of source) {
-				if (s.bright < min) min = s.bright;
-				if (s.bright > max) max = s.bright;
-			}
-			const range = Math.max(.14, max - min);
-			pixels = source.map((s) => ({
-				x: s.x,
-				y: s.y,
-				bright: .18 + .82 * Math.min(1, Math.max(0, (s.bright - min) / range))
-			}));
-			buildParticles();
-		};
-		const buildParticles = () => {
-			const count = Math.min(reduce ? 6e3 : width < 480 ? 11e3 : 22e3, pixels.length);
-			const maxDist = Math.max(width, height) * 1.1;
-			particles = [];
-			for (let i = 0; i < count; i++) {
-				const pt = pixels[Math.floor(i * pixels.length / count)];
-				const angle = Math.random() * Math.PI * 2;
-				const dist = Math.random() * maxDist;
-				particles.push({
-					x: width / 2 + Math.cos(angle) * dist,
-					y: height / 2 + Math.sin(angle) * dist,
-					ox: pt.x,
-					oy: pt.y,
-					vx: 0,
-					vy: 0,
-					tx: width / 2,
-					ty: height / 2,
-					bright: pt.bright,
-					size: Math.random() * 1.2 + .65
-				});
-			}
-			layoutTargets();
-		};
-		const contrastColor = (bright) => {
-			const level = Math.round(bright * 255);
-			return `rgb(${level},${level},${level})`;
-		};
-		const reveal = () => {
-			if (revealed) return;
-			revealed = true;
-			photoRef.current?.classList.add("is-revealed");
-			canvasEl.classList.add("is-done");
-		};
-		const drawFinal = () => {
-			ctx.fillStyle = "#08080a";
-			ctx.fillRect(0, 0, width, height);
-			for (const p of particles) {
-				ctx.beginPath();
-				ctx.arc(p.tx, p.ty, p.size * .8, 0, Math.PI * 2);
-				ctx.fillStyle = contrastColor(p.bright);
-				ctx.fill();
-			}
-		};
-		const render = () => {
-			const t = (performance.now() - startedAt) / 1e3;
-			mouse.x += (targetMouse.x - mouse.x) * .06;
-			mouse.y += (targetMouse.y - mouse.y) * .06;
-			ctx.fillStyle = "rgba(8,8,10,0.16)";
-			ctx.fillRect(0, 0, width, height);
-			const driftX = (mouse.x - .5) * 10;
-			const driftY = (mouse.y - .5) * 10;
-			const assembleProg = Math.min(1, Math.max(0, (t - ASSEMBLY_START) / 3));
-			for (const p of particles) {
-				const targetX = p.tx + driftX;
-				const targetY = p.ty + driftY;
-				let ax = 0;
-				let ay = 0;
-				if (t < ASSEMBLY_START) {
-					ax = (width / 2 - p.x) * 6e-4;
-					ay = (height / 2 - p.y) * 6e-4;
-					p.vx += (Math.random() - .5) * .016;
-					p.vy += (Math.random() - .5) * .016;
-				} else if (t < ASSEMBLY_END) {
-					const pull = .002 + .008 * assembleProg;
-					ax = (targetX - p.x) * pull;
-					ay = (targetY - p.y) * pull;
-				} else {
-					ax = (targetX - p.x) * .012;
-					ay = (targetY - p.y) * .012;
-				}
-				p.vx = p.vx * .9 + ax;
-				p.vy = p.vy * .9 + ay;
-				p.x += p.vx;
-				p.y += p.vy;
-				let alpha;
-				if (t < ASSEMBLY_START) alpha = .18 + p.bright * .25;
-				else if (t < ASSEMBLY_END) alpha = Math.min(1, .35 + assembleProg * .5 + p.bright * .4);
-				else alpha = Math.min(1, .75 + p.bright * .35 + (t - ASSEMBLY_END) * .08);
-				ctx.beginPath();
-				ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-				ctx.fillStyle = contrastColor(p.bright);
-				ctx.globalAlpha = alpha;
-				ctx.fill();
-			}
-			ctx.globalAlpha = 1;
-			if (t > 5.4 && t < FINISH) {
-				const sy = (t - 5.4) / 1 * height;
-				const grad = ctx.createLinearGradient(0, sy - 14, 0, sy + 14);
-				grad.addColorStop(0, "rgba(255,255,255,0)");
-				grad.addColorStop(.5, "rgba(255,255,255,0.12)");
-				grad.addColorStop(1, "rgba(255,255,255,0)");
-				ctx.fillStyle = grad;
-				ctx.fillRect(0, sy - 14, width, 28);
-			}
-			if (t >= REVEAL) reveal();
-			if (t < FINISH) frame = requestAnimationFrame(render);
-		};
-		const start = () => {
-			if (destroyed || !particles.length) return;
-			cancelAnimationFrame(frame);
-			started = true;
-			revealed = false;
-			startedAt = performance.now();
-			photoRef.current?.classList.remove("is-revealed");
-			canvasEl.classList.remove("is-done");
-			mouse.x = targetMouse.x = .5;
-			mouse.y = targetMouse.y = .5;
-			for (const p of particles) {
-				const angle = Math.random() * Math.PI * 2;
-				const dist = Math.random() * Math.max(width, height) * 1.1;
-				p.x = width / 2 + Math.cos(angle) * dist;
-				p.y = height / 2 + Math.sin(angle) * dist;
-				p.vx = 0;
-				p.vy = 0;
-			}
-			if (reduce) {
-				drawFinal();
-				reveal();
-				return;
-			}
-			render();
-		};
-		resize();
-		const observer = new ResizeObserver(resize);
-		observer.observe(canvasEl.parentElement ?? canvasEl);
-		canvasEl.addEventListener("mousemove", onMouse);
-		canvasEl.addEventListener("click", start);
-		const img = new Image();
-		img.src = PORTRAIT_SRC;
-		img.onload = () => {
-			if (destroyed) return;
-			samplePixels(img);
-			if (isInView && !started) {
-				start();
-				visibility.disconnect();
-			}
-		};
-		const visibility = new IntersectionObserver((entries) => {
-			for (const entry of entries) {
-				isInView = entry.isIntersecting;
-				if (isInView && !started && particles.length > 0) {
-					start();
-					visibility.disconnect();
-				}
-			}
-		}, { threshold: .3 });
-		visibility.observe(canvasEl);
-		return () => {
-			destroyed = true;
-			cancelAnimationFrame(frame);
-			observer.disconnect();
-			visibility.disconnect();
-			canvasEl.removeEventListener("mousemove", onMouse);
-			canvasEl.removeEventListener("click", start);
-		};
-	}, []);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-		ref: photoRef,
-		className: "portrait__image",
-		src: PORTRAIT_SRC,
-		alt: "Portrait"
-	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("canvas", {
-		ref: canvasRef,
-		className: "portrait__canvas",
-		"aria-hidden": "true",
-		title: "Click to replay"
-	})] });
-}
 // src/sections/About.tsx
 function About() {
 	const { t } = useLang();
@@ -20445,75 +20116,35 @@ function About() {
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "about__grid",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "about__visual",
+						className: "about__intro",
 						"data-reveal": true,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TiltCard, {
-							className: "portrait",
-							max: 8,
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "portrait__glow",
-									"aria-hidden": "true"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GenerativePortrait, {}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "portrait__grid",
-									"aria-hidden": "true"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "portrait__scan",
-									"aria-hidden": "true"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "portrait__tag portrait__tag--top",
-									children: t.about.portraitTop
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "portrait__tag portrait__tag--bottom",
-									children: t.about.portraitBottom
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "portrait__coords",
-									"aria-hidden": "true",
-									children: [
-										"40.9983° N",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
-										"71.6726° E"
-									]
-								})
-							]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "about__lead",
+							children: t.about.lead
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "portrait__badge",
+							className: "about__availability",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "portrait__badge-dot",
+								className: "about__availability-dot",
 								"aria-hidden": "true"
 							}), t.about.availability]
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "about__content",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "about__lead",
-								"data-reveal": true,
-								children: t.about.lead
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "about__body",
-								"data-reveal": true,
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: t.about.body }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: t.about.body2 })]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "about__currently",
-								"data-reveal": true,
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "about__small mono",
-									children: t.about.currently
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", { children: t.about.currentlyItems.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "about__dash",
-									"aria-hidden": "true"
-								}), item] }, item)) })]
-							})
-						]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "about__body",
+							"data-reveal": true,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: t.about.body }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: t.about.body2 })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "about__currently",
+							"data-reveal": true,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "about__small mono",
+								children: t.about.currently
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", { children: t.about.currentlyItems.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "about__dash",
+								"aria-hidden": "true"
+							}), item] }, item)) })]
+						})]
 					})]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {

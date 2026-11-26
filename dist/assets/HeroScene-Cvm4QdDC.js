@@ -1,4 +1,4 @@
-import { a as __exportAll, i as __commonJSMin, n as require_scheduler, o as __toESM, r as require_react, t as require_jsx_runtime } from "./index-IU_GVxbc.js";
+import { a as __exportAll, i as __commonJSMin, n as require_scheduler, o as __toESM, r as require_react, t as require_jsx_runtime } from "./index-BoLodiE9.js";
 // node_modules/three/build/three.core.js
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 /**
